@@ -8,4 +8,4 @@ pytest-homeassistant==2026.11.3
 pytest-cov==7.1.0
 pyright==1.1.414
 # The integration's requirement, as the manifest pins it.
-powerview_connect==1.4.0
+powerview_connect==1.5.0

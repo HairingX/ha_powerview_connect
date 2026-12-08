@@ -288,7 +288,10 @@ automation:
 
 - **Download diagnostics** from the integration's menu: each shade's kind, type, firmware,
   positions and motion, whether the event stream is open, and what each gateway reports of
-  itself. The gateways' addresses, serial numbers and Bluetooth names are left out.
+  itself. The gateways' addresses, serial numbers and Bluetooth names are left out. It also
+  counts how long the gateway took to answer since Home Assistant started, by kind of request
+  and in bands of seconds (`response_times`), and how many moves that got no answer were carried
+  out later all the same (`late_starts`).
 - **Enable debug logging** from the same menu to log every event the gateway sends, and every
   request to it with how long it took. Serial numbers and Bluetooth names are replaced with the
   gateway's name or the shade's number, in the log and in the errors the integration raises;
