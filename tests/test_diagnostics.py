@@ -34,3 +34,4 @@ async def test_diagnostics_hold_every_shade_but_no_address_or_identity(
     assert shade["positions"] == {"primary": 0.0, "secondary": 0.71, "tilt": 0.0}
     assert shade["moving"] is False
     assert hub["scenes"] == 1
+    assert hub["response_times"]["read"] and hub["late_starts"] == {}
