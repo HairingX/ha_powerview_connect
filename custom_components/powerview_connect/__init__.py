@@ -22,8 +22,8 @@ from .entity import (
     cover_unique_id,
     gateway_device,
     gateway_identifier,
-    shade_device,
     shade_identifier,
+    shade_model,
 )
 from .runtime import PowerViewConfigEntry, PowerViewRuntime, new_hub
 
@@ -108,14 +108,14 @@ def _register_gateways(registry: dr.DeviceRegistry, entry: PowerViewConfigEntry)
     runtime = entry.runtime_data
     hub = runtime.hub
     runtime.primary_device_id = registry.async_get_or_create(
-        config_entry_id=entry.entry_id, **gateway_device(runtime, hub.gateway)).id
+        config_entry_id=entry.entry_id, **gateway_device(runtime, hub.gateway).as_dict()).id
     for state in hub.gateways.values():
         gateway = state.gateway
         if gateway == hub.gateway:
             runtime.device_ids[gateway.serial] = runtime.primary_device_id
         else:
             runtime.device_ids[gateway.serial] = registry.async_get_or_create(
-                config_entry_id=entry.entry_id, **gateway_device(runtime, gateway)).id
+                config_entry_id=entry.entry_id, **gateway_device(runtime, gateway).as_dict()).id
 
 
 @callback
@@ -136,7 +136,7 @@ def _follow(hass: HomeAssistant, entry: PowerViewConfigEntry, change: Change) ->
                 # A name the user gave the device is kept apart, and still shown.
                 registry.async_update_device(
                     device.id, name=shade.name, sw_version=shade.firmware,
-                    model=shade_device(runtime, shade).get("model"),
+                    model=shade_model(shade),
                     via_device_id=runtime.via_device_id(shade_id))
             if diff.removed_shades or diff.removed_gateways or diff.removed_scenes:
                 _remove_stale_devices(registry, entry)
