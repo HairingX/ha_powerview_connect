@@ -68,10 +68,15 @@ def gateway_device(runtime: PowerViewRuntime, gateway: Gateway | None) -> Device
         serial_number=gateway.serial,
     )
     if gateway == runtime.hub.gateway:
-        device["configuration_url"] = f"{runtime.hub.base_url}/home"
+        device.configuration_url = f"{runtime.hub.base_url}/home"
     else:
-        device["via_device_id"] = runtime.primary_device_id
+        device.via_device_id = runtime.primary_device_id
     return device
+
+
+def shade_model(shade: Shade) -> str:
+    """A shade's model, as its device shows it."""
+    return f"{shade.capability_name} (type {shade.type})"
 
 
 def shade_device(runtime: PowerViewRuntime, shade: Shade) -> DeviceInfo:
@@ -80,7 +85,7 @@ def shade_device(runtime: PowerViewRuntime, shade: Shade) -> DeviceInfo:
         identifiers={shade_identifier(runtime, shade.id)},
         manufacturer=MANUFACTURER,
         name=shade.name,
-        model=f"{shade.capability_name} (type {shade.type})",
+        model=shade_model(shade),
         sw_version=shade.firmware,
         serial_number=shade.serial,
         suggested_area=shade.room_name,
