@@ -51,18 +51,21 @@
         "data": {
           "motion_poll_interval": "Læs et gardin i bevægelse hvert (sekunder)",
           "refresh_minutes": "Læs hele hjemmet hvert (minutter)",
-          "hide_battery_on_mains": "Skjul batteriet for gardiner på fast strøm"
+          "ignore_wired_battery_warning": "Ignorer batteriadvarsler fra gardiner på fast strøm"
         },
         "data_description": {
           "motion_poll_interval": "Hvor ofte et gardin i bevægelse får sin position læst. Et gardin, der står stille, læses aldrig.",
           "refresh_minutes": "Hvor ofte alle gardiner læses, i tilfælde af at en hændelse fra gatewayen gik tabt.",
-          "hide_battery_on_mains": "En gateway kan melde lavt batteri for et gardin, der er på fast strøm og intet batteri har. Slået fra vises det, gatewayen melder, for alle gardiner; slået til har et gardin på fast strøm ingen batterifelter."
+          "ignore_wired_battery_warning": "Et gardin på fast strøm har intet batteri, men PowerView kan alligevel melde lavt batteri. Slået fra vises advarslen; slået til ignoreres den."
         }
       }
     }
   },
   "entity": {
     "binary_sensor": {
+      "battery_warning": {
+        "name": "Batteriadvarsel"
+      },
       "connection": {
         "name": "Forbindelse"
       },

@@ -34,7 +34,7 @@ def _sensors(runtime: PowerViewRuntime, members: Members) -> Iterable[SensorEnti
         shade = runtime.hub.shade(shade_id).shade
         if shade.signal_strength is not None:
             sensors.append(PowerViewSignalStrength(runtime, shade_id))
-        if runtime.shows_battery(shade):
+        if shade.has_battery:
             sensors.append(PowerViewBatteryLevel(runtime, shade_id))
     return sensors
 
@@ -45,7 +45,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add a network sensor for each gateway, a signal strength sensor for each shade the gateway
-    reports one for, and a battery sensor for each shade that shows its battery."""
+    reports one for, and a battery sensor for each shade not on mains power."""
     set_up_platform(entry, async_add_entities, _sensors)
 
 

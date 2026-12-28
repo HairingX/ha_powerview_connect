@@ -11,7 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from powerview_connect.testing import ManualClock, SimulatedGateway
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.powerview_connect.const import CONF_HIDE_BATTERY_ON_MAINS
+from custom_components.powerview_connect.const import CONF_IGNORE_WIRED_BATTERY_WARNING
 from custom_components.powerview_connect.runtime import PowerViewRuntime
 
 from .conftest import BOTTOM_UP, ON_BATTERY, TDBU, P, state, tick_until, until
@@ -79,8 +79,7 @@ BATTERY_LEVEL = "sensor.bedroom_roller_battery_level"
 LOW_BATTERY = "binary_sensor.bedroom_roller_battery"
 
 
-WIRED_LEVEL = "sensor.living_room_patio_door_battery_level"
-WIRED_LOW = "binary_sensor.living_room_patio_door_battery"
+WIRED_WARNING = "binary_sensor.living_room_patio_door_battery_warning"
 
 
 def _battery_entities(hass: HomeAssistant, entry: MockConfigEntry) -> list[str]:
@@ -89,30 +88,30 @@ def _battery_entities(hass: HomeAssistant, entry: MockConfigEntry) -> list[str]:
         if entity.unique_id.endswith(("_battery_level", "_battery_low")))
 
 
-async def test_a_low_battery_reported_for_a_hard_wired_shade_is_shown_unless_hidden(
+async def test_a_low_battery_reported_for_a_hard_wired_shade_is_a_warning_unless_ignored(
     hass: HomeAssistant, config_entry: MockConfigEntry, loaded: PowerViewRuntime, gateway: SimulatedGateway
 ) -> None:
     """A gateway was seen to report a low battery for a shade on mains power."""
     gateway.shades[BOTTOM_UP].battery_status = 1
     await loaded.hub.refresh()
-    assert (state(hass, WIRED_LEVEL).state, state(hass, WIRED_LOW).state) == ("low", "on")
-    assert len(_battery_entities(hass, config_entry)) == 2 * len(gateway.shades)
+    assert state(hass, WIRED_WARNING).state == "on"
+    # One warning for each hard-wired shade, and none of them a level.
+    assert len(_battery_entities(hass, config_entry)) == len(gateway.shades) - 1 + 2
 
-    hass.config_entries.async_update_entry(config_entry, options={CONF_HIDE_BATTERY_ON_MAINS: True})
-    assert await hass.config_entries.async_reload(config_entry.entry_id)
-    await hass.async_block_till_done()
-    assert _battery_entities(hass, config_entry) == [LOW_BATTERY, BATTERY_LEVEL]
+    for ignored in (True, False):
+        hass.config_entries.async_update_entry(
+            config_entry, options={CONF_IGNORE_WIRED_BATTERY_WARNING: ignored})
+        assert await hass.config_entries.async_reload(config_entry.entry_id)
+        await hass.async_block_till_done()
+        if ignored:
+            assert _battery_entities(hass, config_entry) == [LOW_BATTERY, BATTERY_LEVEL]
+    assert state(hass, WIRED_WARNING).state == "on"
 
-    hass.config_entries.async_update_entry(config_entry, options={CONF_HIDE_BATTERY_ON_MAINS: False})
-    assert await hass.config_entries.async_reload(config_entry.entry_id)
-    await hass.async_block_till_done()
-    assert (state(hass, WIRED_LEVEL).state, state(hass, WIRED_LOW).state) == ("low", "on")
 
-
-async def test_a_shade_that_does_not_say_how_it_is_powered_shows_no_battery(loaded: PowerViewRuntime) -> None:
+async def test_a_shade_that_does_not_say_how_it_is_powered_warns_of_no_battery(loaded: PowerViewRuntime) -> None:
     wired = loaded.hub.shade(BOTTOM_UP).shade
-    assert loaded.shows_battery(wired)
-    assert not loaded.shows_battery(dataclasses.replace(wired, power_type=None))
+    assert loaded.warns_of_battery(wired)
+    assert not loaded.warns_of_battery(dataclasses.replace(wired, power_type=None))
 
 
 async def test_a_shade_off_mains_power_shows_its_battery_level_and_whether_it_is_low(

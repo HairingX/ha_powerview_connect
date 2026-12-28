@@ -98,7 +98,7 @@ and its history stays. Reconfigure refuses another home's gateway.
 |---|---|---|
 | Read a moving shade every | 1 s | How often a moving shade's position is read. A shade standing still is never read. |
 | Read the whole home every | 10 min | How often every shade is read, in case an event was missed. |
-| Hide the battery of shades on mains power | off | A gateway can report a low battery for a hard-wired shade, which has none. On, such a shade has no battery entities. |
+| Ignore battery warnings from hard-wired shades | off | A hard-wired shade has no battery, yet PowerView can report its battery low. Off, that warning is shown; on, it is ignored. |
 
 **Retry stalled opening.** A pleated or cellular shade (Duette and the like) sent fully open
 sometimes does not stay there: its fabric gathers, the motor meets too much resistance and backs
@@ -153,11 +153,13 @@ Each time a retry starts and ends, Home Assistant gets the event
   read with the whole home, and while the shade moves.
 - **Each shade** also has an **Identify** button, which jogs the shade briefly back and forth
   to show which one it is.
-- **Each shade** that says how it is powered also has a **Battery level** sensor (low, medium, high or
-  plugged in, as the gateway reports it in steps) and a **Battery** sensor that is on while the level
-  is low. A hard-wired shade has them too, as the gateway reports a level for it, and that level can
-  be low though the shade has no battery: the option *Hide the battery of shades on mains power*
-  leaves them out.
+- **Each shade off mains power** - one whose power type is not hard-wired - also has a
+  **Battery level** sensor (low, medium, high or plugged in, as the gateway reports it in steps)
+  and a **Battery** sensor that is on while the level is low.
+- **Each hard-wired shade** has a **Battery warning** sensor, on while PowerView reports its battery
+  low. The shade has no battery, so the warning is a fault in PowerView: it is shown so that you can
+  see it, and see when a new firmware mends it. The option *Ignore battery warnings from hard-wired
+  shades* removes it.
 
 A top-down/bottom-up shade's covers mean what they do in Home Assistant's own PowerView
 integration:

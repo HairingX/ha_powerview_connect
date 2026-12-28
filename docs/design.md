@@ -105,11 +105,12 @@ Bluetooth names out.
   of a shade's two favorite positions is refused with HTTP 400, so there are no buttons for them.
 - A shade the gateway reports a signal strength for has a signal strength sensor, a diagnostic
   disabled by default. The hub keeps the value from each read of the home and of a moving shade.
-  A shade that reports a `powerType` has a battery level and a low battery sensor, also where it is
-  hard-wired (1): the gateway reports a `batteryStatus` for it, measured 3 for type 8 and 1, low, for
-  type 6, and an owner is to see what it reports, so that a gateway's fault shows and it can be told
-  whether a new firmware mends it. The option `hide_battery_on_mains`, off by default, leaves a
-  hard-wired shade without them. The levels are the Gen 3 API's, not yet measured on a battery shade.
+  A shade whose `powerType` is not hard-wired (1) has a battery level and a low battery sensor; a
+  shade that reports no power type is not taken to have a battery. The levels are the Gen 3 API's,
+  not yet measured on a battery shade. A hard-wired shade has no battery, yet the gateway reports a
+  `batteryStatus` for it, measured 3 for type 8 and 1, low, for type 6. It gets a battery warning, so
+  that PowerView's fault is seen and it can be told whether a new firmware mends it; the option
+  `ignore_wired_battery_warning`, off by default, leaves it out.
 
 ## Dependencies
 

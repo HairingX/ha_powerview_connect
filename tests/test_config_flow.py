@@ -236,9 +236,9 @@ async def test_reconfiguring_to_another_homes_gateway_is_refused(
 
 
 @pytest.mark.parametrize(("given", "stored"), [
-    ({}, {"motion_poll_interval": 1.0, "refresh_minutes": 10, "hide_battery_on_mains": False}),
-    ({"motion_poll_interval": "2.5", "refresh_minutes": 30, "hide_battery_on_mains": True},
-     {"motion_poll_interval": 2.5, "refresh_minutes": 30, "hide_battery_on_mains": True}),
+    ({}, {"motion_poll_interval": 1.0, "refresh_minutes": 10, "ignore_wired_battery_warning": False}),
+    ({"motion_poll_interval": "2.5", "refresh_minutes": 30, "ignore_wired_battery_warning": True},
+     {"motion_poll_interval": 2.5, "refresh_minutes": 30, "ignore_wired_battery_warning": True}),
 ])
 async def test_the_options_are_stored_and_the_home_reloaded(
     hass: HomeAssistant, config_entry: MockConfigEntry, loaded: PowerViewRuntime, given: dict[str, Any], stored: dict[str, Any]

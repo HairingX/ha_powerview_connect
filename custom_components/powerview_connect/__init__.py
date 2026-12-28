@@ -20,7 +20,7 @@ from powerview_connect import Change, GatewayChanged, HomeChanged, PowerViewErro
 from .const import (
     ATTR_BOTTOM,
     ATTR_TOP,
-    CONF_HIDE_BATTERY_ON_MAINS,
+    CONF_IGNORE_WIRED_BATTERY_WARNING,
     DOMAIN,
     EVENT_SHADE_STALLED,
     SERVICE_SET_POSITIONS,
@@ -79,7 +79,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerViewConfigEntry) ->
         ) from err
     runtime = PowerViewRuntime(
         hub, entry.unique_id or hub.host,
-        hide_battery_on_mains=entry.options.get(CONF_HIDE_BATTERY_ON_MAINS, False))
+        ignore_wired_battery_warning=entry.options.get(CONF_IGNORE_WIRED_BATTERY_WARNING, False))
     entry.runtime_data = runtime
     registry = dr.async_get(hass)
     _register_gateways(registry, entry)
