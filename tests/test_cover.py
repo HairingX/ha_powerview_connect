@@ -267,3 +267,18 @@ async def test_a_scene_the_gateway_refuses_is_an_error(
         await hass.services.async_call(
             "scene", "turn_on", {ATTR_ENTITY_ID: "scene.simulated_gateway_morning"},
             blocking=True)
+
+
+async def test_a_shade_the_gateway_has_lost_is_unknown_and_can_still_be_sent_a_move(
+    hass: HomeAssistant, loaded: PowerViewRuntime, gateway: SimulatedGateway
+) -> None:
+    """The primary gateway lists the shades of an auxiliary one it has lost without positions."""
+    assert state(hass, BOTTOM_UP_COVER).state == "open"
+    stood = gateway.shades[BOTTOM_UP].positions
+    gateway.shades[BOTTOM_UP].positions = {}
+    await loaded.hub.refresh()
+    await loaded.hub.refresh()
+    assert state(hass, BOTTOM_UP_COVER).state == "unknown"
+    gateway.shades[BOTTOM_UP].positions = stood  # The simulated gateway moves a shade from there.
+    await _call(hass, SERVICE_CLOSE_COVER, BOTTOM_UP_COVER)
+    assert len(_moves(gateway)) == 1

@@ -1,5 +1,5 @@
-"""Whether each gateway answers and reaches the internet, and whether the battery of each shade
-that has one is low."""
+"""Whether each gateway answers and reaches the internet, and whether the gateway reports a shade's
+battery low."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from powerview_connect import Gateway
+from powerview_connect import BatteryStatus, Gateway
 
 from .entity import (
     Members,
@@ -29,7 +29,7 @@ def _sensors(runtime: PowerViewRuntime, members: Members) -> Iterable[BinarySens
         sensors += [PowerViewGatewayConnection(runtime, gateway),
                     PowerViewGatewayInternet(runtime, gateway)]
     sensors += [PowerViewLowBattery(runtime, shade_id) for shade_id in sorted(members.shades)
-                if runtime.hub.shade(shade_id).shade.has_battery]
+                if runtime.warns_of_battery(runtime.hub.shade(shade_id).shade)]
     return sensors
 
 
@@ -39,12 +39,13 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add a connection and an internet sensor for each gateway, and a low battery sensor for
-    each shade not on mains power."""
+    each shade with a battery, and for a hard-wired one unless its warning is ignored."""
     set_up_platform(entry, async_add_entities, _sensors)
 
 
 class PowerViewLowBattery(PowerViewShadeEntity, BinarySensorEntity):
-    """On while the gateway reports a shade's battery low."""
+    """On while the gateway reports a shade's battery low. For a hard-wired shade, which has none, it
+    is named a battery warning."""
 
     _attr_device_class = BinarySensorDeviceClass.BATTERY
 
@@ -52,11 +53,15 @@ class PowerViewLowBattery(PowerViewShadeEntity, BinarySensorEntity):
         """The low battery sensor of shade `shade_id`."""
         super().__init__(runtime, shade_id)
         self._attr_unique_id = f"{runtime.unique_id}_{shade_id}_battery_low"
+        if self.shade_state.shade.hard_wired:
+            self._attr_translation_key = "battery_warning"
         self._update()
 
     def _update(self) -> None:
         super()._update()
-        self._attr_is_on = self.shade_state.shade.battery_low
+        battery = self.shade_state.shade.battery
+        self._attr_is_on = (
+            None if battery in (None, BatteryStatus.UNKNOWN) else battery is BatteryStatus.LOW)
 
 
 class PowerViewGatewayConnection(PowerViewGatewayEntity, BinarySensorEntity):

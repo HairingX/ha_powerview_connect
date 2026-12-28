@@ -14,6 +14,7 @@ from powerview_connect import (
     CoverRole,
     PowerViewError,
     PowerViewHub,
+    Shade,
     StalledOpenRetry,
     Timing,
 )
@@ -49,6 +50,8 @@ class PowerViewRuntime:
     """The device id of the gateway the hub reaches."""
     unique_ids: set[str] = field(default_factory=lambda: set())
     """The unique id of every entity the entry has made, disabled ones included."""
+    ignore_wired_battery_warning: bool = False
+    """Whether a low battery reported for a hard-wired shade is ignored."""
     retries: dict[tuple[int, CoverRole], RetrySettings] = field(default_factory=lambda: {})
     """Each cover's settings for retrying a stalled opening, by its shade's id and its role."""
 
@@ -63,6 +66,11 @@ class PowerViewRuntime:
             return
         on = self.retry(shade_id, role).on
         self.hub.set_stalled_open_retry(shade_id, role, StalledOpenRetry() if on else None)
+
+    def warns_of_battery(self, shade: Shade) -> bool:
+        """Whether a low battery reported for a shade is shown: for one with a battery, and for a
+        hard-wired one unless that is ignored."""
+        return shade.has_battery or (shade.hard_wired and not self.ignore_wired_battery_warning)
 
     def via_device_id(self, shade_id: int) -> str:
         """The device id of the gateway that serves a shade."""

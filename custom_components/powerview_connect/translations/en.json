@@ -50,17 +50,22 @@
         "title": "PowerView options",
         "data": {
           "motion_poll_interval": "Read a moving shade every (seconds)",
-          "refresh_minutes": "Read the whole home every (minutes)"
+          "refresh_minutes": "Read the whole home every (minutes)",
+          "ignore_wired_battery_warning": "Ignore battery warnings from hard-wired shades"
         },
         "data_description": {
           "motion_poll_interval": "How often a moving shade's position is read. A shade standing still is never read.",
-          "refresh_minutes": "How often every shade is read, in case an event from the gateway was missed."
+          "refresh_minutes": "How often every shade is read, in case an event from the gateway was missed.",
+          "ignore_wired_battery_warning": "A hard-wired shade has no battery, yet PowerView can report its battery low. Off, that warning is shown; on, it is ignored."
         }
       }
     }
   },
   "entity": {
     "binary_sensor": {
+      "battery_warning": {
+        "name": "Battery warning"
+      },
       "connection": {
         "name": "Connection"
       },

@@ -17,7 +17,14 @@ from homeassistant.helpers import service
 from homeassistant.helpers.typing import ConfigType
 from powerview_connect import Change, GatewayChanged, HomeChanged, PowerViewError, ShadeStalled
 
-from .const import ATTR_BOTTOM, ATTR_TOP, DOMAIN, EVENT_SHADE_STALLED, SERVICE_SET_POSITIONS
+from .const import (
+    ATTR_BOTTOM,
+    ATTR_TOP,
+    CONF_IGNORE_WIRED_BATTERY_WARNING,
+    DOMAIN,
+    EVENT_SHADE_STALLED,
+    SERVICE_SET_POSITIONS,
+)
 from .entity import (
     cover_unique_id,
     gateway_device,
@@ -70,7 +77,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerViewConfigEntry) ->
             translation_key="cannot_connect",
             translation_placeholders={"host": hub.host},
         ) from err
-    runtime = PowerViewRuntime(hub, entry.unique_id or hub.host)
+    runtime = PowerViewRuntime(
+        hub, entry.unique_id or hub.host,
+        ignore_wired_battery_warning=entry.options.get(CONF_IGNORE_WIRED_BATTERY_WARNING, False))
     entry.runtime_data = runtime
     registry = dr.async_get(hass)
     _register_gateways(registry, entry)

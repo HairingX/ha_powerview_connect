@@ -103,12 +103,16 @@ Bluetooth names out.
 - Scenes belong to the gateway's device.
 - Each shade has an Identify button, a jog. The gateway takes no other motion: a move to either
   of a shade's two favorite positions is refused with HTTP 400, so there are no buttons for them.
-- A shade the gateway reports a signal strength for has a signal strength sensor, a diagnostic
-  disabled by default. The hub keeps the value from each read of the home and of a moving shade.
+- A shade has a signal strength sensor, a diagnostic disabled by default, once the gateway has given
+  it a signal strength, at start-up or later; one that never gets any has none. The gateway measures
+  it itself, and gives none for a shade it has lost, such as those of an auxiliary gateway it does
+  not reach: a sensor registered before is then kept, unknown, also over a restart. The hub keeps the value from each read of the home and of a moving shade.
   A shade whose `powerType` is not hard-wired (1) has a battery level and a low battery sensor; a
-  hard-wired shade has neither, as it reports `batteryStatus` 3 too, and a shade that reports no
-  power type is not taken to have a battery. The levels are the Gen 3 API's, not yet measured on
-  a battery shade.
+  shade that reports no power type is not taken to have a battery. The levels are the Gen 3 API's,
+  not yet measured on a battery shade. A hard-wired shade has no battery, yet the gateway reports a
+  `batteryStatus` for it, measured 3 for type 8 and 1, low, for type 6. It gets a battery warning, so
+  that PowerView's fault is seen and it can be told whether a new firmware mends it; the option
+  `ignore_wired_battery_warning`, off by default, leaves it out.
 
 ## Dependencies
 

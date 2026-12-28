@@ -14,6 +14,7 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from powerview_connect import PowerViewError
 
 from .const import (
+    CONF_IGNORE_WIRED_BATTERY_WARNING,
     CONF_MOTION_POLL_INTERVAL,
     CONF_REFRESH_MINUTES,
     DEFAULT_MOTION_POLL_INTERVAL,
@@ -176,7 +177,8 @@ class PowerViewConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class PowerViewOptionsFlow(OptionsFlowWithReload):
-    """How often a moving shade and the whole home are read; the entry reloads on a change."""
+    """How often a moving shade and the whole home are read, and whether a low battery reported for
+    a hard-wired shade is ignored; the entry reloads on a change."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the options."""
@@ -187,6 +189,7 @@ class PowerViewOptionsFlow(OptionsFlowWithReload):
                 probatio.All(probatio.Coerce(float), probatio.Range(min=0.5, max=10)),
             probatio.Required(CONF_REFRESH_MINUTES, default=DEFAULT_REFRESH_MINUTES):
                 probatio.All(probatio.Coerce(int), probatio.Range(min=1, max=120)),
+            probatio.Required(CONF_IGNORE_WIRED_BATTERY_WARNING, default=False): bool,
         })
         return self.async_show_form(
             step_id="init",
