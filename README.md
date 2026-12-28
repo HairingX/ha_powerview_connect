@@ -150,7 +150,9 @@ Each time a retry starts and ends, Home Assistant gets the event
 
   and a **Signal strength** sensor: how well the gateway hears the shade, in dBm, closer to 0
   being stronger. It is a diagnostic, disabled by default: enable it on the shade's device. It is
-  read with the whole home, and while the shade moves.
+  read with the whole home, and while the shade moves. Where the gateway has lost a shade, as when
+  the auxiliary gateway that serves it is not reached, its position and signal strength are unknown
+  until it is heard again.
 - **Each shade** also has an **Identify** button, which jogs the shade briefly back and forth
   to show which one it is.
 - **Each shade off mains power** - one whose power type is not hard-wired - also has a

@@ -14,7 +14,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.powerview_connect.const import CONF_IGNORE_WIRED_BATTERY_WARNING
 from custom_components.powerview_connect.runtime import PowerViewRuntime
 
-from .conftest import BOTTOM_UP, ON_BATTERY, TDBU, P, state, tick_until, until
+from .conftest import BOTTOM_UP, ON_BATTERY, TDBU, TILT_ONLY, P, state, tick_until, until
 
 KITCHEN = "sensor.living_room_kitchen_window_signal_strength"
 PATIO = "sensor.living_room_patio_door_signal_strength"
@@ -30,10 +30,46 @@ async def test_the_signal_strength_is_a_diagnostic_disabled_until_asked_for(
     assert hass.states.get(KITCHEN) is None
 
 
-async def test_a_shade_the_gateway_reports_no_signal_strength_for_has_no_sensor(
-    hass: HomeAssistant, loaded: PowerViewRuntime
+BLIND = "sensor.bedroom_blind_signal_strength"
+
+
+async def test_a_shade_gets_its_signal_strength_sensor_when_the_gateway_first_gives_one(
+    hass: HomeAssistant, every_entity_enabled: None, loaded: PowerViewRuntime, gateway: SimulatedGateway
 ) -> None:
-    assert er.async_get(hass).async_get("sensor.bedroom_blind_signal_strength") is None
+    await loaded.hub.refresh()
+    assert er.async_get(hass).async_get(BLIND) is None
+    gateway.shades[TILT_ONLY].signal_strength = -70
+    await loaded.hub.refresh()
+    await hass.async_block_till_done()
+    assert state(hass, BLIND).state == "-70"
+
+
+async def test_a_shade_added_to_the_home_with_a_signal_strength_gets_its_sensor(
+    hass: HomeAssistant, every_entity_enabled: None, loaded: PowerViewRuntime, gateway: SimulatedGateway
+) -> None:
+    new = "sensor.living_room_new_signal_strength"
+    for _ in range(2):
+        shade = gateway.add_shade(700, "New", room_id=65)
+        await loaded.hub.refresh()
+        await hass.async_block_till_done()
+        assert state(hass, new).state == "-66"
+        del gateway.shades[shade.id]
+        await loaded.hub.refresh()
+        await loaded.hub.refresh()
+        await hass.async_block_till_done()
+        assert er.async_get(hass).async_get(new) is None
+
+
+async def test_the_sensor_of_a_shade_the_gateway_has_lost_is_kept_over_a_restart(
+    hass: HomeAssistant, every_entity_enabled: None, config_entry: MockConfigEntry,
+    loaded: PowerViewRuntime, gateway: SimulatedGateway,
+) -> None:
+    """The primary gateway gives none for the shades of an auxiliary gateway it has lost."""
+    assert state(hass, PATIO).state == "-66"
+    gateway.shades[BOTTOM_UP].signal_strength = None
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert state(hass, PATIO).state == "unknown"
 
 
 async def test_the_signal_strength_is_the_gateways_in_dbm(
